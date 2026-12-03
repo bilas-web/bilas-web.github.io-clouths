@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0b14;--card:#17131f;--gold:#d4af37;--txt:#f5f1ea;--mut:#a79fb3;--g1:#6a11cb;--g2:#ff2e93;--g3:#ffb703}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Tajawal,Tahoma,sans-serif;background:var(--ink);color:var(--txt);line-height:1.7}
+button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 18px;background:rgba(13,11,20,.9);backdrop-filter:blur(10px);border-bottom:1px solid #2a2336}
+.logo{font-family:'Playfair Display',serif;font-weight:900;font-size:1.6rem;letter-spacing:.2em;color:var(--gold);margin-inline-end:auto}
+header select,.hbtn{background:#1d1827;color:var(--txt);border:1px solid #3a3149;border-radius:10px;padding:8px 12px}
+.hbtn{position:relative}
+.badge{position:absolute;top:-8px;inset-inline-end:-8px;background:var(--g2);color:#fff;border-radius:50%;min-width:22px;height:22px;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+/* الواجهة الرئيسية بألوان جذابة */
+.hero{text-align:center;padding:90px 20px 80px;background:linear-gradient(125deg,var(--g1),var(--g2) 55%,var(--g3))}
+.hero h1{font-family:'Playfair Display',Tajawal,serif;font-weight:900;font-size:clamp(2.4rem,9vw,4.6rem);line-height:1.2}
+.hero p{max-width:560px;margin:14px auto 28px;font-size:1.1rem}
+.btn{display:inline-block;border:0;border-radius:12px;padding:11px 26px;font-weight:800;background:var(--gold);color:#1a1405}
+.hero .btn{background:#0d0b14;color:var(--gold);padding:14px 38px;font-size:1.1rem}
+main{max-width:1100px;margin:auto;padding:40px 18px}
+h2{font-family:'Playfair Display',Tajawal,serif;font-size:1.8rem;margin-bottom:18px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:34px}
+.cat{background:var(--card);color:var(--txt);border:2px solid #2a2336;border-radius:18px;padding:16px 8px;font-weight:700}
+.cat span{display:block;font-size:2.4rem}
+.cat.on{border-color:var(--gold);background:#231c30}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid #2a2336}
+.pic{height:150px;display:flex;align-items:center;justify-content:center;font-size:4.2rem}
+.in{padding:14px}
+.price{color:var(--gold);font-weight:800;font-size:1.15rem;margin:4px 0 10px}
+.qty{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--gold);font-size:1.2rem}
+.qty span{min-width:26px;text-align:center;font-weight:800}
+.card .btn{width:100%}
+/* السلة */
+.box{background:var(--card);border:1px solid #2a2336;border-radius:18px;padding:18px;margin-bottom:16px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a2336}
+.line b{margin-inline-end:auto}
+.sum{display:flex;justify-content:space-between;padding:5px 0}
+.tot{font-size:1.3rem;font-weight:800;color:var(--gold);border-top:2px dashed #3a3149;margin-top:6px;padding-top:10px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select.f{width:100%;padding:12px;border-radius:10px;border:1px solid #3a3149;background:#120f1a;color:var(--txt);font:inherit}
+.msg{color:#ff7a7a;min-height:1.6em;font-weight:700;margin-top:8px}
+/* نافذة الدخول */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal .box{width:100%;max-width:400px;margin:0}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #3a3149;background:none;color:var(--txt)}
+.tabs .on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1405;padding:10px 22px;border-radius:30px;font-weight:800;z-index:60}
+footer{text-align:center;color:var(--mut);padding:26px;border-top:1px solid #2a2336}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LUXA</div>
+  <select id="lang" onchange="setLang(this.value)"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+  <button class="hbtn" id="authBtn" onclick="authClick()"></button>
+  <a class="hbtn" href="#cart">🛒<span class="badge" id="badge">0</span></a>
+</header>
+
+<!-- الصفحة الرئيسية -->
+<div id="home">
+  <section class="hero">
+    <h1 data-t="hero1"></h1>
+    <p data-t="hero2"></p>
+    <a class="btn" href="#shop" data-t="cta"></a>
+  </section>
+  <main id="shop">
+    <h2 data-t="cats"></h2>
+    <div class="cats" id="cats"></div>
+    <h2 id="shopTitle"></h2>
+    <div class="grid" id="grid"></div>
+  </main>
+  <footer>© 2026 LUXA</footer>
+</div>
+
+<!-- صفحة السلة والطلب -->
+<div id="cartPage" class="hide">
+  <main style="max-width:640px">
+    <a href="#" data-t="back" style="color:var(--gold);font-weight:700"></a>
+    <h2 data-t="cart" style="margin-top:10px"></h2>
+    <div class="box" id="lines"></div>
+    <div class="box">
+      <label data-t="wilaya"></label>
+      <select class="f" id="wil" onchange="renderCart()"></select>
+      <div class="sum" style="margin-top:12px"><span data-t="sub"></span><span id="sSub"></span></div>
+      <div class="sum"><span data-t="ship"></span><span id="sShip"></span></div>
+      <div class="sum tot"><span data-t="total"></span><span id="sTot"></span></div>
+    </div>
+    <div class="box">
+      <label data-t="name"></label><input id="cName" autocomplete="name">
+      <label data-t="phone"></label><input id="cPhone" type="tel" inputmode="numeric" placeholder="0661 00 00 00">
+      <label data-t="addr"></label><input id="cAddr" autocomplete="street-address">
+    </div>
+    <button class="btn" style="width:100%;font-size:1.1rem" onclick="order()" data-t="confirm"></button>
+    <div class="msg" id="msg"></div>
+  </main>
+</div>
+
+<!-- نافذة تسجيل الدخول -->
+<div class="modal hide" id="modal" onclick="if(event.target==this)closeAuth()">
+  <div class="box">
+    <div class="tabs"><button id="tLogin" onclick="setMode('login')" data-t="login"></button><button id="tSign" onclick="setMode('signup')" data-t="signup"></button></div>
+    <div id="nameRow"><label data-t="name"></label><input id="aName"></div>
+    <label data-t="phone"></label><input id="aPhone" type="tel" inputmode="numeric">
+    <label data-t="pass"></label><input id="aPass" type="password">
+    <button class="btn" id="aGo" style="width:100%;margin-top:14px" onclick="auth()"></button>
+    <div class="msg" id="aMsg"></div>
+  </div>
+</div>
+
+<script>
+// ===== الإعدادات =====
+const NUMBER="213661000000"; // رقم صاحب المحل: 213 ثم الرقم بدون الصفر
+
+// نصوص الموقع بثلاث لغات
+const T={
+ar:{hero1:"أناقة بلا حدود",hero2:"أحذية، سراويل، هوديز، جاكيتات وأكثر. توصيل لـ58 ولاية.",cta:"تسوق الآن",cats:"الأقسام",add:"أضف للسلة",added:"تمت الإضافة ✓",cart:"السلة",empty:"السلة فارغة",back:"← متابعة التسوق",sub:"المنتجات",ship:"التوصيل",total:"المجموع",wilaya:"الولاية",pick:"— اختر الولاية —",name:"الاسم",phone:"رقم الهاتف",pass:"كلمة السر",addr:"العنوان",confirm:"تأكيد الطلب",login:"دخول",signup:"حساب جديد",logout:"خروج",fill:"عمّر كل الخانات",badphone:"رقم الهاتف غير صحيح",pickw:"اختر الولاية",noacc:"الرقم أو كلمة السر خاطئة",exists:"هذا الرقم مسجّل من قبل",short:"كلمة السر 4 أحرف على الأقل"},
+fr:{hero1:"L'élégance sans limites",hero2:"Chaussures, pantalons, hoodies, vestes et plus. Livraison dans 58 wilayas.",cta:"Acheter",cats:"Catégories",add:"Ajouter au panier",added:"Ajouté ✓",cart:"Panier",empty:"Panier vide",back:"← Continuer",sub:"Produits",ship:"Livraison",total:"Total",wilaya:"Wilaya",pick:"— Choisir la wilaya —",name:"Nom",phone:"Téléphone",pass:"Mot de passe",addr:"Adresse",confirm:"Confirmer la commande",login:"Connexion",signup:"Créer un compte",logout:"Quitter",fill:"Remplissez tous les champs",badphone:"Numéro invalide",pickw:"Choisissez la wilaya",noacc:"Numéro ou mot de passe incorrect",exists:"Numéro déjà inscrit",short:"Mot de passe: 4 caractères minimum"},
+en:{hero1:"Elegance Without Limits",hero2:"Shoes, pants, hoodies, jackets and more. Delivery to all 58 wilayas.",cta:"Shop now",cats:"Categories",add:"Add to cart",added:"Added ✓",cart:"Cart",empty:"Your cart is empty",back:"← Keep shopping",sub:"Items",ship:"Delivery",total:"Total",wilaya:"Wilaya",pick:"— Choose wilaya —",name:"Name",phone:"Phone",pass:"Password",addr:"Address",confirm:"Confirm order",login:"Log in",signup:"Sign up",logout:"Log out",fill:"Fill in all fields",badphone:"Invalid phone number",pickw:"Choose a wilaya",noacc:"Wrong phone or password",exists:"Phone already registered",short:"Password: at least 4 characters"}
+};
+
+// الأقسام والأنواع: [عربي, فرنسي, إنجليزي, السعر بالدينار]
+const CATS=[
+{e:"👟",n:["أحذية","Chaussures","Shoes"],i:[["سنيكرز","Baskets","Sneakers",6500],["جري","Running","Running",7200],["جلد كلاسيك","Cuir classique","Classic leather",9500],["صنادل","Sandales","Sandals",2800],["بوط","Bottes","Boots",11000]]},
+{e:"👖",n:["سراويل","Pantalons","Pants"],i:[["جينز","Jean","Jeans",4200],["كارقو","Cargo","Cargo",4800],["شينو","Chino","Chino",4500],["جوقينق","Jogging","Joggers",3200],["كلاسيك","Classique","Classic",5200]]},
+{e:"🧶",n:["هوديز","Hoodies","Hoodies"],i:[["عادي","Classique","Classic",3800],["بسحّاب","Zippé","Zip-up",4500],["أوفرسايز","Oversize","Oversized",4200],["مطبوع","Imprimé","Printed",4000],["صوف","Polaire","Fleece",5000]]},
+{e:"🧥",n:["جاكيتات","Vestes","Jackets"],i:[["جلد","Cuir","Leather",14000],["منفوخ","Doudoune","Puffer",9800],["بومبر","Bomber","Bomber",7500],["مضاد للريح","Coupe-vent","Windbreaker",6000],["جينز","Jean","Denim",6800]]},
+{e:"👔",n:["قمصان","Chemises","Shirts"],i:[["تيشرت","T-shirt","T-shirt",1800],["بولو","Polo","Polo",2800],["قميص","Chemise","Shirt",3500],["كم طويل","Manches longues","Long sleeve",2400],["بلوفر","Pull","Sweater",4200]]}
+];
+
+// الولايات حسب الترقيم الرسمي (1 إلى 58)
+const NAMES="أدرار،الشلف،الأغواط،أم البواقي،باتنة،بجاية،بسكرة،بشار،البليدة،البويرة،تمنراست،تبسة،تلمسان،تيارت،تيزي وزو،الجزائر،الجلفة،جيجل،سطيف،سعيدة،سكيكدة،سيدي بلعباس،عنابة،قالمة،قسنطينة،المدية،مستغانم،المسيلة،معسكر،ورقلة،وهران،البيض،إليزي،برج بوعريريج،بومرداس،الطارف،تندوف،تيسمسيلت،الوادي،خنشلة،سوق أهراس،تيبازة،ميلة،عين الدفلى،النعامة،عين تموشنت،غرداية،غليزان،تيميمون،برج باجي مختار،أولاد جلال،بني عباس،عين صالح،عين قزام،توقرت،جانت،المغير،المنيعة".split("،");
+// أسعار التوصيل (أمثلة): السعر ثم أرقام الولايات اللي تدفعه. بدّلها بأسعار شركة التوصيل.
+const TIERS={500:[16,9,35,42],700:[2,10,15,6,26,44,31,38,19,34,18,43,25,21,23,24,36,41,27,48,29,46,13,22,20,14],900:[5,4,12,40,28,45,32],1200:[3,17,7,39,30,47,51,55,57,58],1600:[1,8,11,33,37,49,50,52,53,54,56]};
+const PR={};Object.keys(TIERS).forEach(p=>TIERS[p].forEach(c=>PR[c]=+p));
+const WIL=NAMES.map((n,i)=>({name:(i+1)+" - "+n,price:PR[i+1]}));
+// ====================
+
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get("lang","ar"),cat=0,cart=store.get("cart",{}),q={},mode="login";
+let users=store.get("users",{}),me=store.get("me",null);
+const t=k=>T[lang][k];
+const L=a=>a[{ar:0,fr:1,en:2}[lang]];
+const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" "+(lang=="ar"?"دج":"DA");
+
+function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
+
+// اللغة
+function setLang(l){lang=l;store.set("lang",l);render()}
+function render(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+  $("lang").value=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  setMode(mode);renderCats();renderGrid();renderAuth();renderCart();
+}
+
+// الأقسام والمنتجات
+function renderCats(){
+  $("cats").innerHTML=CATS.map((c,i)=>`<button class="cat ${i==cat?"on":""}" onclick="setCat(${i})"><span>${c.e}</span>${L(c.n)}</button>`).join("");
+}
+function setCat(i){cat=i;renderCats();renderGrid()}
+function renderGrid(){
+  $("shopTitle").textContent=L(CATS[cat].n);
+  $("grid").innerHTML=CATS[cat].i.map((it,j)=>{
+    const k=cat+"-"+j,n=q[k]||1,h=(cat*70+j*28)%360;
+    return `<div class="card"><div class="pic" style="background:linear-gradient(135deg,hsl(${h},70%,32%),hsl(${h+45},85%,55%))">${CATS[cat].e}</div><div class="in"><h3>${L(it)}</h3><div class="price">${money(it[3])}</div><div class="qty"><button onclick="chg('${k}',-1)">−</button><span>${n}</span><button onclick="chg('${k}',1)">+</button></div><button class="btn" onclick="add('${k}')">${t("add")}</button></div></div>`;
+  }).join("");
+}
+function chg(k,d){q[k]=Math.max(1,Math.min(20,(q[k]||1)+d));renderGrid()}
+function add(k){cart[k]=(cart[k]||0)+(q[k]||1);q[k]=1;store.set("cart",cart);renderGrid();renderCart();toast(t("added"))}
+
+// السلة
+function cq(k,d){cart[k]+=d;if(cart[k]<=0)delete cart[k];store.set("cart",cart);renderCart()}
+function renderCart(){
+  const keys=Object.keys(cart);
+  $("lines").innerHTML=keys.length?keys.map(k=>{
+    const [c,j]=k.split("-"),it=CATS[c].i[j];
+    return `<div class="line"><span>${CATS[c].e}</span><b>${L(it)}</b><div class="qty" style="margin:0"><button onclick="cq('${k}',-1)">−</button><span>${cart[k]}</span><button onclick="cq('${k}',1)">+</button></div><span>${money(it[3]*cart[k])}</span></div>`;
+  }).join(""):`<p>${t("empty")}</p>`;
+  const sub=keys.reduce((s,k)=>{const [c,j]=k.split("-");return s+CATS[c].i[j][3]*cart[k]},0);
+  const v=$("wil").value;
+  $("wil").innerHTML=`<option value="">${t("pick")}</option>`+WIL.map((w,i)=>`<option value="${i}">${w.name}</option>`).join("");
+  $("wil").value=v;
+  const w=WIL[$("wil").value],ship=w&&keys.length?w.price:0;
+  $("sSub").textContent=money(sub);
+  $("sShip").textContent=w?money(ship):"—";
+  $("sTot").textContent=money(sub+ship);
+  $("badge").textContent=keys.reduce((s,k)=>s+cart[k],0);
+}
+
+// تسجيل الدخول (تجريبي: يتخزن في متصفح الزبون فقط)
+function renderAuth(){$("authBtn").textContent=me&&users[me]?users[me].name+" · "+t("logout"):t("login")}
+function authClick(){if(me){me=null;store.set("me",null);renderAuth()}else openAuth()}
+function openAuth(){setMode("login");$("aMsg").textContent="";$("modal").classList.remove("hide")}
+function closeAuth(){$("modal").classList.add("hide")}
+function setMode(m){mode=m;$("nameRow").classList.toggle("hide",m=="login");$("tLogin").classList.toggle("on",m=="login");$("tSign").classList.toggle("on",m=="signup");$("aGo").textContent=t(m)}
+function auth(){
+  const n=$("aName").value.trim(),p=$("aPhone").value.replace(/\s/g,""),w=$("aPass").value,e=$("aMsg");
+  if(!/^0[567]\d{8}$/.test(p)){e.textContent=t("badphone");return}
+  if(mode=="signup"){
+    if(!n||!w){e.textContent=t("fill");return}
+    if(w.length<4){e.textContent=t("short");return}
+    if(users[p]){e.textContent=t("exists");return}
+    users[p]={name:n,pass:w};store.set("users",users);
+  }else if(!users[p]||users[p].pass!=w){e.textContent=t("noacc");return}
+  me=p;store.set("me",p);closeAuth();renderAuth();fillUser();
+}
+function fillUser(){if(me&&users[me]){$("cName").value=users[me].name;$("cPhone").value=me}}
+
+// تأكيد الطلب: يرسل الطلب كامل لواتساب صاحب المحل
+function order(){
+  const keys=Object.keys(cart),w=WIL[$("wil").value],n=$("cName").value.trim(),p=$("cPhone").value.replace(/\s/g,""),a=$("cAddr").value.trim(),m=$("msg");
+  if(!keys.length){m.textContent=t("empty");return}
+  if(!w){m.textContent=t("pickw");return}
+  if(!n||!a){m.textContent=t("fill");return}
+  if(!/^0[567]\d{8}$/.test(p)){m.textContent=t("badphone");return}
+  let sub=0,txt="طلب جديد 🛍️\n";
+  keys.forEach(k=>{const [c,j]=k.split("-"),it=CATS[c].i[j];sub+=it[3]*cart[k];txt+="- "+it[0]+" × "+cart[k]+" = "+it[3]*cart[k]+" دج\n"});
+  txt+="\nالتوصيل ("+w.name+"): "+w.price+" دج\nالمجموع: "+(sub+w.price)+" دج\n\nالاسم: "+n+"\nالهاتف: "+p+"\nالعنوان: "+a;
+  cart={};store.set("cart",cart);renderCart();
+  location.href="https://wa.me/"+NUMBER+"?text="+encodeURIComponent(txt);
+}
+
+// التنقل: #cart يفتح السلة
+function route(){
+  const c=location.hash=="#cart";
+  $("home").classList.toggle("hide",c);
+  $("cartPage").classList.toggle("hide",!c);
+  if(c)scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+render();fillUser();route();
+</script>
+</body>
+</html>
